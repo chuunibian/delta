@@ -3,10 +3,8 @@ import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader,
 
 import { invoke } from '@tauri-apps/api/core';
 import { snapshotStore, useErrorStore, userStore } from './store'
-import { DataTable } from './data_table'
 import { SnapshotFile } from './data_table_columns'
-
-import { columns } from './data_table_columns'
+import { SnapshotTabs } from './SnapshotTabs'
 import { RowSelectionState } from '@tanstack/react-table'
 
 import DeltaLogo from '../../src-tauri/icons/64x64.png'
@@ -80,9 +78,9 @@ const SplashPage: React.FC<SplashPageProps> = ({ setWhichField }) => {
         {/* Temp image */}
         <img src={DeltaLogo} alt="This the App Logo" className='transition-all duration-500 hover:scale-150 hover:rotate-180 opacity-90 hover:opacity-100 cursor-pointer fixed bottom-9 right-9' />
 
-        {/* Test data table for snapshots, datatable should be generic */}
+        {/* snapshot list and calendar view tabs, datatable should be generic */}
         <Card className='p-3 min-w-[350px]'>
-          <DataTable columns={columns} data={snapshotFiles} rowSelection={rowSelection} setRowSelection={setRowSelection} ></DataTable>
+          <SnapshotTabs snapshotFiles={snapshotFiles} rowSelection={rowSelection} setRowSelection={setRowSelection}></SnapshotTabs>
         </Card>
 
         {/* disk scan tabs */}
