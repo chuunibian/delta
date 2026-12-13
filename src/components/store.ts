@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
 import { BackendError, CurrentEntryDetails, DirView, DirViewChildren, TreeDataNode } from "@/types";
-import { appendPaths } from "@/lib/utils";
+import { appendPaths, epochToDate } from "@/lib/utils";
 import { SnapshotFile } from "./data_table_columns";
 
 export type SortColumn = "name" | "size" | "change";
@@ -32,8 +32,8 @@ export const useSortStore = create<SortStore>((set, get) => ({
   },
 }));
 
-// compute size change helper
-function getChangeValue(node: TreeDataNode): number {
+// compute size change helper (also used by overview panel)
+export function getChangeValue(node: TreeDataNode): number {
   if (!node.diff) return 0;
   if (node.diff.deleted_flag) return (node.diff.prevsize ?? 0) - (node.size ?? 0);
   return (node.size ?? 0) - (node.diff.prevsize ?? 0);
@@ -254,9 +254,9 @@ export const userStore = create<FrontEndFileSystemStore>((set, get) => ({
             prevsize: subdir.meta.diff.previous_size,
           } : undefined,
 
-          created: new Date(subdir.meta.created.secs_since_epoch * 1000),
+          created: epochToDate(subdir.meta.created),
 
-          modified: new Date(subdir.meta.modified.secs_since_epoch * 1000),
+          modified: epochToDate(subdir.meta.modified),
 
           path: appendPaths(currentNode.path, subdir.name),
           children: [],
@@ -276,9 +276,9 @@ export const userStore = create<FrontEndFileSystemStore>((set, get) => ({
           } : undefined,
           directory: false,
 
-          created: new Date(file.meta.created.secs_since_epoch * 1000),
+          created: epochToDate(file.meta.created),
 
-          modified: new Date(file.meta.modified.secs_since_epoch * 1000),
+          modified: epochToDate(file.meta.modified),
         }));
 
         const newChildren = [...subdirs, ...files];

@@ -27,6 +27,8 @@ const FullDiskCard: React.FC<SplashPageProps> = ({ setWhichField }) => {
 
     const [saveCurrentSnapshotFlag, setSaveCurrentSnapshotFlag] = useState<boolean>(true);
 
+    const [storeNamesFlag, setStoreNamesFlag] = useState<boolean>(true); // names let the snapshot be loaded later but take more space
+
     const snapshotFlag = userStore((state) => state.snapshotFlag) // this flag is for if to save snapshot or not
 
     const setSnapshotFlag = userStore((state) => state.setSnapshotFlag)
@@ -67,7 +69,7 @@ const FullDiskCard: React.FC<SplashPageProps> = ({ setWhichField }) => {
 
             if (saveCurrentSnapshotFlag) {
                 const selectedDisk = target
-                const temp = await invoke('write_current_tree', { selectedDisk });
+                const temp = await invoke('write_current_tree', { selectedDisk, storeNamesFlag });
             }
 
             zustandInitFunc(result, target);
@@ -114,6 +116,19 @@ const FullDiskCard: React.FC<SplashPageProps> = ({ setWhichField }) => {
                             <Label htmlFor="terms-2">Save Snapshot</Label>
                             <p className="text-muted-foreground text-sm">
                                 Save current scan into new snapshot file
+                            </p>
+                        </div>
+                    </div>
+
+                    <Separator></Separator>
+
+                    <div className="flex items-start gap-3">
+                        {/* show unchecked when not saving, storeNamesFlag keeps the choice for when save is checked again */}
+                        <Checkbox id="store-names" disabled={!saveCurrentSnapshotFlag} checked={saveCurrentSnapshotFlag && storeNamesFlag} onCheckedChange={(checked) => setStoreNamesFlag(checked === true)} />
+                        <div className="grid gap-2">
+                            <Label htmlFor="store-names">Store Names</Label>
+                            <p className="text-muted-foreground text-sm">
+                                Save entry names so the snapshot can be loaded later (larger file)
                             </p>
                         </div>
                     </div>

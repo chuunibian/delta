@@ -54,6 +54,7 @@ pub fn clean_disk_name(disk_name: &str) -> Result<String, AppError> {
     if disk_name == "/" {
         Ok("root".to_string())
     } else {
-        Ok(disk_name[1..].replace('/', "-"))
+        // _ is the snapshot file name separator so it is also replaced (mount labels like MY_USB would break the 3 part name)
+        Ok(disk_name[1..].replace('/', "-").replace('_', "-"))
     }
 }
