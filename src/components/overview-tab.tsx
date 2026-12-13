@@ -9,7 +9,7 @@ import {
     TrendingDown,
     FolderTree
 } from "lucide-react";
-import { userStore } from "./store";
+import { getChangeValue, userStore } from "./store";
 import { filesize } from "filesize";
 import { Button } from "./ui/button";
 
@@ -24,7 +24,6 @@ export default function Overview() {
     const current_size = currentNode.size
     const current_size_str = filesize(Number(current_size), { base: 2, standard: "jedec" }) as string
 
-    const prev_size = currentNode.diff ? (currentNode.diff.prevsize) : (0);
     const prev_size_str = currentNode.diff ? (filesize(Number(currentNode.diff.prevsize), { base: 2, standard: "jedec" }) as string) : ("-")
 
     let prev_file_count_str = "-";
@@ -43,6 +42,25 @@ export default function Overview() {
     const curr_file_count = currentNode.numsubfiles ? (currentNode.numsubfiles) : (0);
     const curr_file_count_str = currentNode.numsubfiles ? String(currentNode.numsubfiles) : ("0");
     const curr_folder_count_str = currentNode.numsubdir ? String(currentNode.numsubdir) : ("0");
+
+    // change values, deleted entries have their data in the current fields so flip it (same workaround as tree view)
+    const deleted_flag = currentNode.diff?.deleted_flag ?? false;
+    const size_change = getChangeValue(currentNode); // 0 if no diff
+
+    // counts only have a change for directories with a diff, otherwise 0 so it shows gray
+    let folder_change = 0;
+    let file_change = 0;
+    if (currentNode.diff && currentNode.directory) {
+        folder_change = deleted_flag ? (prev_folder_count - curr_folder_count) : (curr_folder_count - prev_folder_count);
+        file_change = deleted_flag ? (prev_file_count - curr_file_count) : (curr_file_count - prev_file_count);
+    }
+
+    // same colors as the tree change column, red = grew, green = shrank, gray = no change
+    const getChangeColor = (change: number) => {
+        if (change > 0) return "text-red-400";
+        if (change < 0) return "text-green-400";
+        return "text-gray-500";
+    }
 
     const test_reveal_opener = async (path) => {
         await revealItemInDir(path);
@@ -91,9 +109,9 @@ export default function Overview() {
                     <span className="text-xs text-muted-foreground flex items-center gap-1.5 uppercase font-bold">
                         <HardDrive className="h-3 w-3" /> Size Change
                     </span>
-                    <p className="text-xs font-bold tracking-tight text-foreground">
+                    <p className={`text-xs font-bold tracking-tight ${getChangeColor(size_change)}`}>
                         {
-                            currentNode.diff ? (formatBytes(current_size - prev_size)) : ("-")
+                            currentNode.diff ? (formatBytes(size_change)) : ("-")
                         }
                     </p>
                 </div>
@@ -119,8 +137,8 @@ export default function Overview() {
                     <span className="text-xs text-muted-foreground flex items-center gap-1.5 uppercase font-bold">
                         <FolderTree className="h-3 w-3" /> Subdir Change
                     </span>
-                    <p className="text-sm font-medium pt-1">
-                        {(currentNode.diff && currentNode.directory) ? (curr_folder_count - prev_folder_count) : ("-")}
+                    <p className={`text-sm font-medium pt-1 ${getChangeColor(folder_change)}`}>
+                        {(currentNode.diff && currentNode.directory) ? (folder_change) : ("-")}
                     </p>
                 </div>
 
@@ -147,8 +165,8 @@ export default function Overview() {
                     <span className="text-xs text-muted-foreground flex items-center gap-1.5 uppercase font-bold">
                         <Folder className="h-3 w-3" /> Files Change
                     </span>
-                    <p className="text-sm font-medium pt-1">
-                        {(currentNode.diff && currentNode.directory) ? (curr_file_count - prev_file_count) : ("-")}
+                    <p className={`text-sm font-medium pt-1 ${getChangeColor(file_change)}`}>
+                        {(currentNode.diff && currentNode.directory) ? (file_change) : ("-")}
                     </p>
                 </div>
             </div>

@@ -26,6 +26,18 @@ export const formatDateTime = (dateStr: String) => {
   });
 }
 
+export const formatTime = (dateStr: String) => {
+  return new Date(dateStr.replace(' ', 'T')).toLocaleTimeString('en-US', {
+    timeStyle: 'short',
+  });
+}
+
+// backend sends UNIX_EPOCH when it has no real time (deleted entries, loaded snapshots) so leave undefined for N/A
+export function epochToDate(time: { secs_since_epoch: number }): Date | undefined {
+  if (!time.secs_since_epoch) return undefined;
+  return new Date(time.secs_since_epoch * 1000)
+}
+
 export const formatBytes = (bytes: any) => {
   if (!bytes) return "0 B";
   return filesize(Number(bytes), { base: 2, standard: "jedec" }) as string;
